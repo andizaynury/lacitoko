@@ -1,0 +1,19 @@
+<script setup lang="ts">
+import { computed } from 'vue'
+import { percentChange, rupiah } from '../format'
+
+const props = defineProps<{ label: string; value: number; previous?: number; money?: boolean; hint?: string }>()
+const change = computed(() => (props.previous === undefined ? null : percentChange(props.value, props.previous)))
+</script>
+
+<template>
+  <div class="card">
+    <div class="text-xs font-medium text-slate-500">{{ label }}</div>
+    <div class="mt-1 text-xl font-bold">{{ money === false ? value.toLocaleString('id-ID') : rupiah(value) }}</div>
+    <div v-if="change !== null" class="mt-1 text-xs" :class="change >= 0 ? 'text-brand-600' : 'text-red-600'">
+      {{ change >= 0 ? '▲' : '▼' }} {{ Math.abs(change) }}% vs periode sebelumnya
+    </div>
+    <div v-else-if="previous !== undefined" class="mt-1 text-xs text-slate-400">Belum ada pembanding</div>
+    <div v-if="hint" class="mt-1 text-xs text-slate-400">{{ hint }}</div>
+  </div>
+</template>
